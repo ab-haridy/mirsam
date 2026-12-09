@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/mirsam/schema.json",
+  "title": "mirsam icons config",
+  "type": "object",
+  "required": ["icons"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "reference": { "type": "string", "description": "The picture whose style every drawing follows, relative to this file." },
+    "out": { "type": "string", "default": "icons", "description": "Where the pictures go, relative to this file." },
+    "size": { "type": "integer", "minimum": 16, "maximum": 2048, "default": 256, "description": "Side of the square pictures, in pixels." },
+    "format": { "enum": ["webp", "png"], "default": "webp" },
+    "maxKB": { "type": "number", "exclusiveMinimum": 0, "default": 25, "description": "Largest picture allowed, in kilobytes." },
+    "padding": { "type": "number", "minimum": 0, "maximum": 0.4, "default": 0.08, "description": "Space around the drawing, as a share of its longer side." },
+    "style": { "type": "string", "description": "The look every picture shares, added to every drawing request." },
+    "painter": { "$ref": "#/$defs/provider", "description": "Who draws: gemini or openai." },
+    "describer": { "$ref": "#/$defs/provider", "description": "Who writes what to draw: gemini, openai or anthropic." },
+    "icons": {
+      "type": "object",
+      "description": "Pictures by path inside \"out\".",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["draw"],
+        "properties": {
+          "word": { "type": "string", "description": "The word the picture stands for, in any language." },
+          "draw": { "type": "string", "minLength": 1, "description": "What to draw, in English, or =<path> to copy another picture." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "text": {
+      "type": "array",
+      "description": "Words the describer left as text, for you to decide.",
+      "items": {
+        "type": "object",
+        "required": ["word"],
+        "properties": { "word": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "required": ["provider"],
+      "properties": { "provider": { "type": "string" }, "model": { "type": "string" } },
+      "additionalProperties": false
+    }
+  }
+}

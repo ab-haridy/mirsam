@@ -1,0 +1,13 @@
+# One word per line. Lines starting with # are notes.
+قطة
+شمس
+تفاحة
+سيارة
+كتاب
+سمكة
+بيت
+قمر
+شجرة
+كرة
+يكتب
+جميل

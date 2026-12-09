@@ -1,0 +1,68 @@
+{
+  "out": "icons",
+  "size": 256,
+  "format": "webp",
+  "maxKB": 25,
+  "padding": 0.08,
+  "style": "flat cartoon icon, thick dark outline, bright saturated flat colours with one soft highlight, simple shapes, friendly",
+  "$schema": "https://unpkg.com/mirsam/schema.json",
+  "reference": "reference.png",
+  "painter": {
+    "provider": "gemini"
+  },
+  "describer": {
+    "provider": "gemini"
+  },
+  "icons": {
+    "orange-cat.webp": {
+      "word": "قطة",
+      "draw": "a friendly orange cat head with pointy ears and whiskers"
+    },
+    "smiling-sun.webp": {
+      "word": "شمس",
+      "draw": "a bright yellow sun with short rounded rays"
+    },
+    "red-apple.webp": {
+      "word": "تفاحة",
+      "draw": "a shiny red apple with a small brown stem and a green leaf"
+    },
+    "red-car.webp": {
+      "word": "سيارة",
+      "draw": "a simple red car with two black wheels and curved windows"
+    },
+    "open-book.webp": {
+      "word": "كتاب",
+      "draw": "an open book with a blue cover and blank white pages"
+    },
+    "goldfish.webp": {
+      "word": "سمكة",
+      "draw": "a bright orange goldfish with big round fins"
+    },
+    "small-house.webp": {
+      "word": "بيت",
+      "draw": "a small cozy house with a red triangular roof and a square window"
+    },
+    "crescent-moon.webp": {
+      "word": "قمر",
+      "draw": "a bright yellow crescent moon with a smooth curve"
+    },
+    "green-tree.webp": {
+      "word": "شجرة",
+      "draw": "a fluffy green tree with a straight brown trunk"
+    },
+    "soccer-ball.webp": {
+      "word": "كرة",
+      "draw": "a classic round soccer ball with black and white patches"
+    }
+  },
+  "text": [
+    {
+      "word": "يكتب",
+      "reason": "verb"
+    },
+    {
+      "word": "جميل",
+      "reason": "adjective"
+    }
+  ]
+}
