@@ -109,7 +109,22 @@ All paths are relative to the config file.
 | `mirsam draw [--only a.webp,b.webp] [--force] [--from-raw] [--dry] [--jobs 2] [--provider ...] [--model ...]` | Draws what is missing. `--dry` shows the plan and the number of requests and draws nothing. `--from-raw` cuts again from `.mirsam/raw/` with no request. |
 | `mirsam review` | Writes `.mirsam/review.html` (mark each picture good or redo, with a note; copy the redo list) and numbered contact sheets. |
 | `mirsam check` | Every picture is there, square at `size`, in `format`, under `maxKB`; a copy whose source looks like a text card is flagged. Exits 1 on a problem, for CI. |
+| `mirsam prompts [--only ...] [--force]` | Prints each missing drawing's full request and the `raw` file to save it to, as JSON, for your own image tool. Then run `mirsam draw --from-raw`. |
+| `mirsam describe --answers answers.json` | Adds descriptions you or an agent wrote, with no request. `mirsam describe words.txt --instructions` prints the rules to follow. |
+| `mirsam skill [--dir .agents/skills]` | Installs the agent skill described below. |
 | `mirsam mcp` | Serves the commands to an AI agent as MCP tools. See below. |
+
+## Without an API key: your agent draws
+
+If your coding agent can make pictures itself (Google Antigravity, for example, signed in with your company account), it can draw the set with no API key: mirsam writes the requests, the agent draws each one with its own image tool, and mirsam cuts, reviews and checks the result. The agent also writes the descriptions itself.
+
+```bash
+npx mirsam skill                     # writes .agents/skills/mirsam/SKILL.md in this project
+```
+
+Then ask the agent, for example: "Draw icons for these words with mirsam: قطة، شمس، كتاب". The skill takes it through `describe --answers`, `prompts`, `draw --from-raw`, `review` and `check`. Use `--dir` for another skills folder (`.claude/skills` for Claude Code, `~/.gemini/config/skills` for every Antigravity project).
+
+The set stays alike only if the agent's image tool takes the reference picture; if it does not, the skill tells the agent to say so, and `style` alone holds the set together.
 
 ## From an AI agent (MCP)
 
