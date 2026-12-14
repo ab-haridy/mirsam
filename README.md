@@ -19,12 +19,29 @@ Give mirsam a list of words (in any language) and one reference picture. It writ
 | Role | Provider | Key |
 | --- | --- | --- |
 | Draws | Google Gemini (`gemini-3.1-flash-image` by default) | `GEMINI_API_KEY` |
+| Draws | Gemini on Google Cloud, `vertex` (same models) | see [Gemini Enterprise](#gemini-enterprise-vertex-ai) |
 | Draws | OpenAI images (the API's default image model unless you set one) | `OPENAI_API_KEY` |
 | Describes | Google Gemini (`gemini-flash-latest`) | `GEMINI_API_KEY` |
+| Describes | Gemini on Google Cloud, `vertex` | see [Gemini Enterprise](#gemini-enterprise-vertex-ai) |
 | Describes | OpenAI (`gpt-5.4-nano`) | `OPENAI_API_KEY` |
 | Describes | Anthropic Claude (`claude-opus-5-5`) | `ANTHROPIC_API_KEY` |
 
 Claude writes descriptions; it does not draw. Every model can be changed (`--model` or `"model"` in the config). Model names change over time: check your provider's model list if a default is refused.
+
+### Gemini Enterprise (Vertex AI)
+
+The `vertex` provider sends the same requests to Gemini on Google Cloud, so use is billed to your Google Cloud project under its terms. Set `"provider": "vertex"` (or `--provider vertex`) and sign in one of these ways, checked in this order:
+
+| Sign-in | Set |
+| --- | --- |
+| An express-mode API key | `GOOGLE_CLOUD_API_KEY` (no project needed) |
+| A service account | `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` |
+| Your Google or company account, **including company SSO** | `gcloud auth application-default login` |
+| Your gcloud login | `gcloud auth login` (used through the `gcloud` command) |
+
+No key is needed with a company account: the `gcloud` sign-in opens your company's SSO page in the browser. If your company signs in through workforce identity federation, use the login config your administrator gives you: `gcloud auth application-default login --login-config=/path/to/login-config.json`. Your account needs the Vertex AI User role (`roles/aiplatform.user`) on the project, and the project needs the Vertex AI API turned on; a Gemini Enterprise seat alone does not give API access.
+
+`GOOGLE_CLOUD_PROJECT` names the project (a service account key, the SSO login or gcloud's config may already hold one), and `GOOGLE_CLOUD_LOCATION` the region (`global` by default). From code, `vertex({ project, location, credentials, accessToken })` takes the same settings.
 
 ## Quick start
 
@@ -87,11 +104,40 @@ All paths are relative to the config file.
 
 | Command | What it does |
 | --- | --- |
-| `mirsam init [--provider gemini\|openai]` | Creates `icons.config.json` and keeps `.mirsam/` and `.env` out of git. |
+| `mirsam init [--provider gemini\|vertex\|openai]` | Creates `icons.config.json` and keeps `.mirsam/` and `.env` out of git. |
 | `mirsam describe <words.txt> [--provider ...] [--model ...] [--language ar] [--folder animals]` | Asks the describer about words not yet in the config, adds a picture for each word it would draw, and lists the rest under `text`. |
 | `mirsam draw [--only a.webp,b.webp] [--force] [--from-raw] [--dry] [--jobs 2] [--provider ...] [--model ...]` | Draws what is missing. `--dry` shows the plan and the number of requests and draws nothing. `--from-raw` cuts again from `.mirsam/raw/` with no request. |
 | `mirsam review` | Writes `.mirsam/review.html` (mark each picture good or redo, with a note; copy the redo list) and numbered contact sheets. |
 | `mirsam check` | Every picture is there, square at `size`, in `format`, under `maxKB`; a copy whose source looks like a text card is flagged. Exits 1 on a problem, for CI. |
+| `mirsam mcp` | Serves the commands to an AI agent as MCP tools. See below. |
+
+## From an AI agent (MCP)
+
+`mirsam mcp` is an MCP server over stdio, so an agent such as Google Antigravity, Claude Code or Cursor can describe, draw, review and check for you. Add it to the agent's MCP config (in Antigravity: Agent panel, MCP servers, Manage, View raw config):
+
+```json
+{
+  "mcpServers": {
+    "mirsam": {
+      "command": "npx",
+      "args": ["-y", "mirsam", "mcp"],
+      "env": { "GOOGLE_CLOUD_API_KEY": "..." }
+    }
+  }
+}
+```
+
+Put the key for your provider in `env` (here for `vertex`; or `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`). This file lives on your machine, outside any repository; an agent started from your shell can use the shell's variables instead.
+
+| Tool | Does |
+| --- | --- |
+| `mirsam_init` | Creates the config. |
+| `mirsam_describe` | Words (a list or a file) to descriptions in the config. |
+| `mirsam_draw` | Draws what is missing; `dry: true` counts the requests first. Reports progress. |
+| `mirsam_review` | Writes the review page and returns the contact sheets as pictures, so the agent can look at the set. |
+| `mirsam_check` | The same checks as `mirsam check`. |
+
+Every tool takes `config`: give the absolute path, since the agent may start the server in another folder. The server tells the agent to run `mirsam_draw` with `dry: true` and ask you before any paid drawing.
 
 All commands take `-c, --config <file>`.
 
@@ -153,7 +199,7 @@ A describer returns, for each word, `{ word, name, draw, reason? }`: `name` is a
 
 ## Cost
 
-Every drawing and every describe batch (40 words) is one request to your provider, billed to your key. Run `mirsam draw --dry` first to see the number. Prices: [Gemini](https://ai.google.dev/pricing), [OpenAI](https://openai.com/api/pricing), [Anthropic](https://www.anthropic.com/pricing).
+Every drawing and every describe batch (40 words) is one request to your provider, billed to your key. Run `mirsam draw --dry` first to see the number. Prices: [Gemini](https://ai.google.dev/pricing), [Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/pricing), [OpenAI](https://openai.com/api/pricing), [Anthropic](https://www.anthropic.com/pricing).
 
 ## Security
 
@@ -166,6 +212,9 @@ Every drawing and every describe batch (40 words) is one request to your provide
 | What you see | What to do |
 | --- | --- |
 | `no API key. Set GEMINI_API_KEY ...` | Export the key named in the message in the same shell. |
+| `vertex: no Google Cloud credentials` | Use one of the sign-ins under [Gemini Enterprise](#gemini-enterprise-vertex-ai). |
+| `vertex: HTTP 403` | Your account lacks the Vertex AI User role on the project, or the Vertex AI API is off. Ask your Google Cloud administrator. |
+| `vertex: HTTP 404` | The model is not offered in that location: set `GOOGLE_CLOUD_LOCATION`, or another model with `--model`. |
 | `HTTP 429` after retries | The provider's rate or daily limit. Wait, or lower `--jobs`. |
 | A picture with text in it | Add the detail to its description, then `mirsam draw --only path --force`. |
 | A white fringe or a cut edge | Raise `padding`, then `mirsam draw --from-raw --force`. |

@@ -13,8 +13,8 @@
     "maxKB": { "type": "number", "exclusiveMinimum": 0, "default": 25, "description": "Largest picture allowed, in kilobytes." },
     "padding": { "type": "number", "minimum": 0, "maximum": 0.4, "default": 0.08, "description": "Space around the drawing, as a share of its longer side." },
     "style": { "type": "string", "description": "The look every picture shares, added to every drawing request." },
-    "painter": { "$ref": "#/$defs/provider", "description": "Who draws: gemini or openai." },
-    "describer": { "$ref": "#/$defs/provider", "description": "Who writes what to draw: gemini, openai or anthropic." },
+    "painter": { "$ref": "#/$defs/provider", "description": "Who draws: gemini, vertex or openai." },
+    "describer": { "$ref": "#/$defs/provider", "description": "Who writes what to draw: gemini, vertex, openai or anthropic." },
     "icons": {
       "type": "object",
       "description": "Pictures by path inside \"out\".",

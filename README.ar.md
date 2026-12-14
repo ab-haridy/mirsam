@@ -21,12 +21,29 @@
 | الدور | المزوّد | المفتاح |
 | --- | --- | --- |
 | يرسم | Google Gemini (افتراضيًا `gemini-3.1-flash-image`) | `GEMINI_API_KEY` |
+| يرسم | Gemini على Google Cloud، المزوّد `vertex` (النماذج نفسها) | انظر [Gemini Enterprise](#gemini-enterprise-vertex-ai) |
 | يرسم | OpenAI للصور (نموذج الواجهة الافتراضي ما لم تحدد غيره) | `OPENAI_API_KEY` |
 | يصف | Google Gemini (`gemini-flash-latest`) | `GEMINI_API_KEY` |
+| يصف | Gemini على Google Cloud، المزوّد `vertex` | انظر [Gemini Enterprise](#gemini-enterprise-vertex-ai) |
 | يصف | OpenAI (`gpt-5.4-nano`) | `OPENAI_API_KEY` |
 | يصف | Anthropic Claude (`claude-opus-5-5`) | `ANTHROPIC_API_KEY` |
 
 Claude يكتب الأوصاف ولا يرسم. ويمكن تغيير أي نموذج بـ`--model` أو بحقل `"model"` في الإعداد. وأسماء النماذج تتغير مع الوقت، فإن رُفض نموذج افتراضي فراجع قائمة نماذج مزوّدك.
+
+### Gemini Enterprise (Vertex AI)
+
+المزوّد `vertex` يرسل الطلبات نفسها إلى Gemini على Google Cloud، فتُحسب التكلفة على مشروعك في Google Cloud وبشروطه. اكتب `"provider": "vertex"` (أو `--provider vertex`) وسجّل الدخول بإحدى هذه الطرق، تُجرَّب بهذا الترتيب:
+
+| الدخول | ما تضبطه |
+| --- | --- |
+| مفتاح express mode | `GOOGLE_CLOUD_API_KEY` (بلا مشروع) |
+| حساب خدمة | `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` |
+| حسابك في Google أو حساب الشركة، **ومنه دخول SSO** | `gcloud auth application-default login` |
+| دخولك في gcloud | `gcloud auth login` (يُستعمل عبر أمر `gcloud`) |
+
+لا تحتاج مفتاحًا مع حساب الشركة: دخول `gcloud` يفتح صفحة SSO الخاصة بشركتك في المتصفح. وإن كانت شركتك تدخل عبر workforce identity federation فاستعمل ملف الدخول الذي يعطيك إياه المسؤول: `gcloud auth application-default login --login-config=/path/to/login-config.json`. ويحتاج حسابك دور Vertex AI User (`roles/aiplatform.user`) في المشروع، ويجب تفعيل Vertex AI API فيه؛ ومقعد Gemini Enterprise وحده لا يعطي صلاحية الوصول إلى الواجهة.
+
+يحدد `GOOGLE_CLOUD_PROJECT` المشروع (وقد يكون في مفتاح حساب الخدمة أو دخول SSO أو إعداد gcloud)، ويحدد `GOOGLE_CLOUD_LOCATION` المنطقة (افتراضيًا `global`). ومن الكود: `vertex({ project, location, credentials, accessToken })`.
 
 ## البداية السريعة
 
@@ -67,6 +84,27 @@ npx mirsam check
 | `mirsam draw` | يرسم الناقص فقط. `--dry` يعرض الخطة وعدد الطلبات دون رسم. `--only` لصور بعينها. `--force` لإعادة الرسم. `--from-raw` لإعادة القص دون أي طلب. |
 | `mirsam review` | صفحة مراجعة تعلّم فيها كل صورة «سليمة» أو «تُعاد» مع ملاحظة، ولوحات مرقّمة للنظر السريع. |
 | `mirsam check` | يتحقق أن كل صورة موجودة بمقاسها وصيغتها وحجمها، وينبّه إلى نسخة مصدرها بطاقة نصية. ويخرج برمز 1 عند وجود مشكلة، ليُستعمل في CI. |
+| `mirsam mcp` | يقدّم الأوامر لوكيل ذكاء اصطناعي أدواتِ MCP. انظر أدناه. |
+
+## من وكيل ذكاء اصطناعي (MCP)
+
+`mirsam mcp` خادم MCP عبر stdio، فيستطيع وكيل مثل Google Antigravity أو Claude Code أو Cursor أن يصف ويرسم ويراجع ويفحص عنك. أضفه إلى إعداد MCP في الوكيل (في Antigravity: لوحة الوكيل، ثم MCP servers، ثم Manage، ثم View raw config):
+
+```json
+{
+  "mcpServers": {
+    "mirsam": {
+      "command": "npx",
+      "args": ["-y", "mirsam", "mcp"],
+      "env": { "GOOGLE_CLOUD_API_KEY": "..." }
+    }
+  }
+}
+```
+
+ضع مفتاح مزوّدك في `env` (هنا لـ`vertex`، أو `GEMINI_API_KEY` أو `OPENAI_API_KEY` أو `ANTHROPIC_API_KEY`). هذا الملف على جهازك خارج أي مستودع.
+
+الأدوات: `mirsam_init` و`mirsam_describe` و`mirsam_draw` (مع `dry: true` لعدّ الطلبات أولًا) و`mirsam_review` (يعيد اللوحات صورًا ليراها الوكيل) و`mirsam_check`. وكل أداة تأخذ `config`: أعطها المسار الكامل، لأن الوكيل قد يشغّل الخادم من مجلد آخر. والخادم يطلب من الوكيل أن يعدّ الطلبات ويستأذنك قبل أي رسم مدفوع.
 
 ## نصائح لصور جيدة
 

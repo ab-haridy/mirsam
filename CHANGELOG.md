@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may change the API.
 
+## 0.2.0 (2026-12-14)
+
+- New `vertex` provider, painter and describer: Gemini on Google Cloud (Vertex AI, part of Gemini Enterprise). Signs in with an express-mode key (`GOOGLE_CLOUD_API_KEY`), a service account key file, gcloud's application-default login (a Google account or company SSO, including workforce identity federation), or the `gcloud` command line, with no new dependency.
+- `mirsam mcp`: an MCP server over stdio with the tools `mirsam_init`, `mirsam_describe`, `mirsam_draw` (with progress and cancelling), `mirsam_review` (returns the contact sheets as pictures) and `mirsam_check`, for agents such as Antigravity, Claude Code or Cursor. No new dependency.
+- Gemini requests now name the `user` role, which Vertex AI requires.
+
 ## 0.1.1 (2026-12-09)
 
 - The package holds only built code: minified, without source maps.
